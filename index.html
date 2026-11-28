@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pic-go 图床</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--fg:#16181c;--mut:#6b7280;--line:#e4e6eb;--accent:#2f6fed;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+ font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.01em}
+.sub{color:var(--mut);font-size:12px;margin-top:4px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=search]{height:34px;width:240px;padding:0 12px;border:1px solid var(--line);border-radius:9px;
+ background:var(--panel);font:inherit;color:inherit;outline:none}
+input[type=search]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);
+ color:inherit;font:inherit;cursor:pointer}
+button:hover{border-color:#c9ccd3}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+ display:flex;flex-direction:column;transition:border-color .15s ease,transform .15s ease}
+.card:hover{border-color:#c9ccd3;transform:translateY(-1px)}
+.thumb{display:block;aspect-ratio:4/3;background:#eef0f3;position:relative;overflow:hidden;border:0;padding:0;cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.name{font-size:12.5px;line-height:1.35;word-break:break-all;color:var(--fg)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut);font-size:11.5px}
+.tag{border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+.acts{display:flex;gap:6px;margin-top:2px}
+.acts button{height:26px;padding:0 8px;font-size:11.5px;border-radius:7px;flex:1}
+.empty{color:var(--mut);text-align:center;padding:60px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+ background:#16181c;color:#fff;padding:8px 14px;border-radius:9px;font-size:12.5px;transition:.18s ease;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}
+dialog::backdrop{background:rgba(12,14,18,.82)}
+dialog img{max-width:92vw;max-height:92vh;border-radius:10px;display:block}
+@media(max-width:560px){input[type=search]{width:100%}.wrap{padding:20px 14px 48px}}
+</style></head>
+<body><div class="wrap">
+<header>
+  <div>
+    <h1>pic-go 图床</h1>
+    <div class="sub" id="sub">载入中…</div>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="搜索文件名…" autocomplete="off">
+    <button id="reload" title="从 GitHub 重新拉取清单">刷新</button>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden>没有匹配的图片</div>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="view"><img id="viewimg" alt=""></dialog>
+<script>
+const OWNER="myal-325", REPO="pic-go", BRANCH="main";
+const BUILT="2026-11-28T11:01:01";
+let ITEMS=[{"path": "picgobackiee-221035.jpg", "name": "picgobackiee-221035.jpg", "dir": "", "size": 2894095, "ext": "jpg"}, {"path": "picgo106387169_p0_master1200.jpg", "name": "picgo106387169_p0_master1200.jpg", "dir": "", "size": 1111123, "ext": "jpg"}, {"path": "picgo105435920_p0_master1200.jpg", "name": "picgo105435920_p0_master1200.jpg", "dir": "", "size": 1032527, "ext": "jpg"}, {"path": "picgobackiee-169523.jpg", "name": "picgobackiee-169523.jpg", "dir": "", "size": 815895, "ext": "jpg"}, {"path": "picgobackiee-198796.jpg", "name": "picgobackiee-198796.jpg", "dir": "", "size": 777626, "ext": "jpg"}, {"path": "picgobackiee-126262.jpg", "name": "picgobackiee-126262.jpg", "dir": "", "size": 759271, "ext": "jpg"}, {"path": "picgo13392539041556862.webp", "name": "picgo13392539041556862.webp", "dir": "", "size": 209730, "ext": "webp"}, {"path": "picgo13392536869852895.webp", "name": "picgo13392536869852895.webp", "dir": "", "size": 180884, "ext": "webp"}, {"path": "picgo13392536884263874.jpg", "name": "picgo13392536884263874.jpg", "dir": "", "size": 151276, "ext": "jpg"}, {"path": "picgo13392539089630608.webp", "name": "picgo13392539089630608.webp", "dir": "", "size": 148982, "ext": "webp"}, {"path": "img/2026-11-28/kanban-1128.png", "name": "kanban-1128.png", "dir": "img/2026-11-28", "size": 124305, "ext": "png"}, {"path": "img/2026-11-28/kanban-desktop.png", "name": "kanban-desktop.png", "dir": "img/2026-11-28", "size": 124305, "ext": "png"}, {"path": "picgo9585B46A9CE13643228F293755DC6208.jpg", "name": "picgo9585B46A9CE13643228F293755DC6208.jpg", "dir": "", "size": 121205, "ext": "jpg"}, {"path": "picgo32E3A3E94DE70B2E5392F933692F47F2.jpg", "name": "picgo32E3A3E94DE70B2E5392F933692F47F2.jpg", "dir": "", "size": 102943, "ext": "jpg"}, {"path": "picgo13392536885395426.webp", "name": "picgo13392536885395426.webp", "dir": "", "size": 64928, "ext": "webp"}];
+
+const jd = p => `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/${encodeURI(p)}`;
+const raw = p => `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodeURI(p)}`;
+const gh  = p => `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encodeURI(p)}`;
+const kb = n => n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : n >= 1024 ? Math.round(n/1024)+' KB' : n+' B';
+
+function copy(text, label){
+  const done = () => toast((label||'链接')+' 已复制');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+  } else fallback(text, done);
+}
+function fallback(text, done){
+  const t = document.createElement('textarea');
+  t.value = text; t.style.position='fixed'; t.style.opacity='0';
+  document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); done(); } catch(e) { toast('复制失败，请手动选择'); }
+  document.body.removeChild(t);
+}
+let toastTimer = 0;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1600);
+}
+
+function render(list){
+  const grid = document.getElementById('grid');
+  document.getElementById('empty').hidden = list.length > 0;
+  document.getElementById('sub').textContent =
+    list.length + ' 张图片 · 清单生成于 ' + BUILT.replace('T',' ').slice(0,16) +
+    ' · 点图预览，点按钮复制链接';
+  grid.innerHTML = list.map(it => `
+    <div class="card">
+      <button class="thumb" data-view="${it.path}" title="点击预览">
+        <img loading="lazy" src="${jd(it.path)}" alt="${it.name}"
+             onerror="this.src='${raw(it.path)}'">
+      </button>
+      <div class="meta">
+        <div class="name" title="${it.path}">${it.name}</div>
+        <div class="row"><span class="tag">${it.ext}</span><span>${kb(it.size)}</span></div>
+        <div class="acts">
+          <button data-copy="${jd(it.path)}">复制链接</button>
+          <button data-copy="![]( ${jd(it.path)} )">Markdown</button>
+          <button data-open="${it.path}">打开</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filtered(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  return q ? ITEMS.filter(i => i.path.toLowerCase().includes(q)) : ITEMS;
+}
+
+async function refresh(){
+  document.getElementById('sub').textContent = '正在从 GitHub 拉取最新清单…';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`, {cache:'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    const ext = new Set(['jpg','jpeg','png','gif','webp','bmp','svg','avif']);
+    ITEMS = data.tree.filter(n => n.type === 'blob' && ext.has((n.path.split('.').pop()||'').toLowerCase()))
+      .map(n => ({path:n.path, name:n.path.split('/').pop(), size:n.size||0,
+                  ext:(n.path.split('.').pop()||'').toLowerCase()}))
+      .sort((a,b) => b.size - a.size || a.path.localeCompare(b.path));
+  } catch (e) {
+    toast('拉取失败，显示内嵌清单');
+  }
+  render(filtered());
+}
+
+document.getElementById('q').addEventListener('input', () => render(filtered()));
+document.getElementById('reload').addEventListener('click', refresh);
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { copy(c.dataset.copy, c.textContent.trim()); return; }
+  const o = e.target.closest('[data-open]');
+  if (o) { window.open(gh(o.dataset.open), '_blank', 'noopener'); return; }
+  const v = e.target.closest('[data-view]');
+  if (v) {
+    const p = v.dataset.view;
+    document.getElementById('viewimg').src = jd(p);
+    document.getElementById('view').showModal();
+    return;
+  }
+  if (e.target.id === 'view') e.target.close();
+});
+render(filtered());
+</script></body></html>
