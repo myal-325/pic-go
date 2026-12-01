@@ -9,9 +9,7 @@
 body{margin:0;background:var(--bg);color:var(--fg);position:relative;min-height:100vh;
  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;inset:0;z-index:-2;background:url('https://cdn.jsdelivr.net/gh/myal-325/pic-go@main/img/bg.jpg') center/cover no-repeat;filter:blur(3px) saturate(260%) contrast(1.24) brightness(1.1);transform:scale(1.04)}
-body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,rgba(8,12,20,0) 45%,rgba(8,12,20,.26) 100%)}
-.card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px rgba(6,10,18,.16)}
+.card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px rgba(6,10,18,.16)}
 .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);border:1px solid rgba(255,255,255,.6);border-radius:12px;padding:12px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 22px rgba(6,10,18,.14)}
 h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.01em}
@@ -43,6 +41,8 @@ dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}
 dialog::backdrop{background:rgba(12,14,18,.82)}
 dialog img{max-width:92vw;max-height:92vh;border-radius:10px;display:block}
 @media(max-width:560px){input[type=search]{width:100%}.wrap{padding:20px 14px 48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acts button{font-size:11px;padding:0 4px}.name{height:32px}}
+html,body{background:#f4f5f7!important}
+header,.card,.wrap{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 </style></head>
 <body><div class="wrap">
 <header>
@@ -62,7 +62,7 @@ dialog img{max-width:92vw;max-height:92vh;border-radius:10px;display:block}
 <dialog id="view"><img id="viewimg" alt=""></dialog>
 <script>
 const OWNER="myal-325", REPO="pic-go", BRANCH="main";
-const BUILT="2026-12-01T17:45:10";
+const BUILT="2026-12-01T17:50:46";
 let ITEMS=[];
 
 const jd = p => `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/${encodeURI(p)}`;
